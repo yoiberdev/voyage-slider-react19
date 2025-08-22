@@ -1,0 +1,81 @@
+@import url("https://api.fontshare.com/v2/css?f[]=archivo@100,200,300,400,500,600,700,800,900&f[]=clash-display@200,300,400,500,600,700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-archivo: "Archivo", sans-serif;
+  --font-clash: "Clash Display", sans-serif;
+  
+  --slide-width: min(25vw, 300px);
+  --slide-aspect: 2 / 3;
+  --slide-transition-duration: 800ms;
+  --slide-transition-easing: ease;
+  
+  --color-background: rgb(0 0 0 / 0.787);
+  --color-white: rgb(255 255 255);
+  --color-black: rgb(0 0 0);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-background);
+  font-family: var(--font-archivo);
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* Custom utility classes for 3D transforms */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+/* Slide positioning classes */
+.slide-current {
+  --slide-scale: 1.2;
+  --slide-tz: 0px;
+  --slide-tx: 0px;
+  --slide-rotY: 0deg;
+}
+
+.slide-next {
+  --slide-tx: calc(1 * var(--slide-width) * 1.07);
+  --slide-rotY: -45deg;
+  --slide-scale: 1;
+}
+
+.slide-previous {
+  --slide-tx: calc(-1 * var(--slide-width) * 1.07);
+  --slide-rotY: 45deg;
+  --slide-scale: 1;
+}
+
+/* Background slide effects */
+.slide-bg-previous {
+  transform: translateX(-10%);
+}
+
+.slide-bg-next {
+  transform: translateX(10%);
+}
