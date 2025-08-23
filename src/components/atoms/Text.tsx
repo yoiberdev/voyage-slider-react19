@@ -7,18 +7,18 @@ interface TextProps {
 }
 
 /**
- * Text atom component with predefined variants
+ * Text atom component with predefined variants matching original design
  */
 export const Text = memo<TextProps>(({ variant, children, className = "" }) => {
   const baseClasses = "block transition-all duration-[800ms] ease-out";
 
   const variantClasses = {
     title:
-      "text-white font-clash text-[min(3cqw,2.4rem)] font-extrabold tracking-[0.2cqw] uppercase whitespace-nowrap",
+      "text-white font-clash text-cqw-title font-extrabold tracking-cqw uppercase whitespace-nowrap",
     subtitle:
-      "text-white font-clash text-[min(2.2cqw,1.8rem)] font-semibold tracking-[0.2cqw] uppercase whitespace-nowrap ml-[2cqw]",
+      "text-white font-clash text-cqw-subtitle font-semibold tracking-cqw uppercase whitespace-nowrap ml-cqw-subtitle",
     description:
-      "text-white font-archivo text-[min(1.5cqw,0.95rem)] font-light ml-[1cqw]",
+      "text-white font-archivo text-cqw-description font-light ml-cqw-description",
   };
 
   return (

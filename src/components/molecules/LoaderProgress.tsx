@@ -5,7 +5,7 @@ interface LoaderProgressProps {
 }
 
 /**
- * Loader progress molecule component
+ * Loader progress molecule component with exact typography from original
  */
 export const LoaderProgress = memo<LoaderProgressProps>(({ progress }) => {
   return (

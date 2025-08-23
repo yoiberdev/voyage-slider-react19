@@ -34,6 +34,7 @@ body {
   overflow: hidden;
   background: var(--color-background);
   font-family: var(--font-archivo);
+  position: relative;
 }
 
 #root {
@@ -41,6 +42,7 @@ body {
   height: 100%;
   display: grid;
   place-items: center;
+  position: relative;
 }
 
 /* Custom utility classes for 3D transforms */
@@ -84,4 +86,36 @@ body {
 
 .slide-bg-next {
   transform: translateX(10%);
+}
+
+/* Custom CSS for proper height calculation */
+:root {
+  --slide-height: calc(var(--slide-width) * 3 / 2);
+}
+
+/* Container query support for text sizing */
+@container (min-width: 0px) {
+  .text-cqw-title {
+    font-size: min(3cqw, 2.4rem);
+  }
+  
+  .text-cqw-subtitle {
+    font-size: min(2.2cqw, 1.8rem);
+  }
+  
+  .text-cqw-description {
+    font-size: min(1.5cqw, 0.95rem);
+  }
+  
+  .ml-cqw-subtitle {
+    margin-left: 2cqw;
+  }
+  
+  .ml-cqw-description {
+    margin-left: 1cqw;
+  }
+  
+  .tracking-cqw {
+    letter-spacing: 0.2cqw;
+  }
 }

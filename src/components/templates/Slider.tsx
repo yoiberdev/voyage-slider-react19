@@ -5,7 +5,7 @@ import { SlideBackground } from '@/components/molecules/SlideBackground'
 import { useSliderContext } from '@/hooks/useSliderContext'
 
 /**
- * Slider template component - Main slider layout
+ * Slider template component - Main slider layout matching original design
  */
 export const Slider = memo(() => {
   const { state, getSlidePosition } = useSliderContext()
@@ -19,25 +19,24 @@ export const Slider = memo(() => {
       
       {/* Main Slider Content */}
       <div className="w-full h-full relative">
-        <div className="w-full h-full grid place-items-center relative">
-          {/* Slides wrapper */}
-          <div className="w-full h-full pointer-events-none grid place-items-center col-start-1 row-start-1 relative z-10">
+        <div className="w-full h-full grid place-items-center">
+          {/* Slides wrapper with grid overlay */}
+          <div className="w-full h-full pointer-events-none grid place-items-center relative">
             {state.slides.map((slide, index) => {
               const position = getSlidePosition(index)
               return (
-                <div key={slide.id} className="col-start-1 row-start-1 relative">
-                  <Slide
-                    data={slide}
-                    position={position}
-                    index={index}
-                  />
-                </div>
+                <Slide
+                  key={slide.id}
+                  data={slide}
+                  position={position}
+                  index={index}
+                />
               )
             })}
           </div>
         </div>
         
-        {/* Backgrounds - Fixed layer */}
+        {/* Backgrounds - Fixed layer behind everything */}
         <div className="fixed inset-0 -z-10">
           {state.slides.map((slide, index) => {
             const position = getSlidePosition(index)

@@ -11,7 +11,7 @@ const DEFAULT_OPTIONS: Required<TiltOptions> = {
 }
 
 /**
- * Hook for adding tilt effect to elements
+ * Hook for adding tilt effect to elements - matches original behavior exactly
  */
 export const useTilt = (
   targetRef: React.RefObject<HTMLDivElement | null>,
@@ -69,19 +69,22 @@ export const useTilt = (
     const offsetX = e.clientX - rect.left
     const offsetY = e.clientY - rect.top
     
+    // Faster lerp on interaction - matching original
     lerpAmountRef.current = 0.1
     
-    const ox = (offsetX - rect.width * 0.5) * opts.rotationScale.x
-    const oy = (offsetY - rect.height * 0.5) * opts.rotationScale.y
+    // Calculate rotation exactly like original
+    const ox = (offsetX - rect.width * 0.5) / (Math.PI * 3)
+    const oy = -(offsetY - rect.height * 0.5) / (Math.PI * 4)
     
     rotDeg.current.target = vec2(ox, oy)
     bgPos.current.target = vec2(
-      ox * opts.bgPositionScale.x,
-      oy * opts.bgPositionScale.y
+      -ox * 0.3,  // Negative X like original
+      oy * 0.3
     )
-  }, [targetRef, opts])
+  }, [targetRef])
 
   const handleMouseLeave = useCallback(() => {
+    // Back to normal lerp amount
     lerpAmountRef.current = opts.lerpAmount
     rotDeg.current.target = vec2()
     bgPos.current.target = vec2()

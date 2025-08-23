@@ -8,7 +8,7 @@ interface SlideInfoProps {
 }
 
 /**
- * Slide info molecule component
+ * Slide info molecule component with exact positioning from original
  */
 export const SlideInfo = memo(
   forwardRef<HTMLDivElement, SlideInfoProps>(({ data, isActive }, ref) => {
@@ -29,20 +29,30 @@ export const SlideInfo = memo(
           height: "calc(100% - var(--padding, 0px))"
         }}
       >
+        {/* Text wrapper positioned exactly like original */}
         <div
-          className="absolute h-fit -left-[15%] bottom-[15%] pointer-events-none z-[2]"
-          style={{ transform: "translateZ(45px)" }}
+          className="absolute h-fit pointer-events-none z-[2]"
+          style={{
+            left: "-15%",
+            bottom: "15%",
+            transform: "translateZ(45px)"
+          }}
         >
+          {/* Title with overflow hidden for animation */}
           <div className="overflow-hidden">
             <Text variant="title" className={`${textOpacity} ${delay}`}>
               {data.title}
             </Text>
           </div>
+          
+          {/* Subtitle with overflow hidden for animation */}
           <div className="overflow-hidden">
             <Text variant="subtitle" className={`${textOpacity} ${delay}`}>
               {data.subtitle}
             </Text>
           </div>
+          
+          {/* Description with overflow hidden for animation */}
           <div className="overflow-hidden">
             <Text variant="description" className={`${textOpacity} ${delay}`}>
               {data.description}

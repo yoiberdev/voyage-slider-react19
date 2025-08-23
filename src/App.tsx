@@ -10,36 +10,25 @@ const Slider = lazy(() =>
 )
 
 /**
- * Main App component
+ * Main App component with proper centering
  */
 function App() {
   const [isLoading, setIsLoading] = useState(true)
 
-  // console.log('🏠 App render:', { isLoading });
-
   const handleLoadComplete = useCallback(() => {
-    // console.log('🎊 App: Load complete callback triggered');
     setIsLoading(false);
   }, [])
 
   return (
-    <SliderProvider>
-      {isLoading && (
-        <>
-
-          <Loader onComplete={handleLoadComplete} />
-        </>
-      )}
-      
-      <Suspense fallback={<div className="fixed inset-0 bg-black" />}>
-        {!isLoading && (
-          <>
-
-            <Slider />
-          </>
-        )}
-      </Suspense>
-    </SliderProvider>
+    <div className="fixed inset-0 grid place-items-center">
+      <SliderProvider>
+        {isLoading && <Loader onComplete={handleLoadComplete} />}
+        
+        <Suspense fallback={<div className="fixed inset-0 bg-black" />}>
+          {!isLoading && <Slider />}
+        </Suspense>
+      </SliderProvider>
+    </div>
   )
 }
 

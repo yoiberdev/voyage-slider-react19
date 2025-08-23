@@ -38,8 +38,14 @@ export const Slide = memo<SlideProps>(({ data, position, index }) => {
   const zIndex = position === 'current' ? 20 : position === 'next' ? 30 : 10
 
   return (
-    <div className="relative grid place-items-center" style={{ gridArea: '1 / -1' }}>
-      {/* Slide Image */}
+    <div 
+      className="relative"
+      style={{ 
+        gridArea: '1 / -1',
+        zIndex
+      }}
+    >
+      {/* Slide Image Container */}
       <div
         ref={slideRef}
         className={`w-[var(--slide-width)] aspect-[var(--slide-aspect)] select-none perspective-800 transition-transform duration-[800ms] ease-out ${positionClass} ${
@@ -47,7 +53,6 @@ export const Slide = memo<SlideProps>(({ data, position, index }) => {
         }`}
         style={{
           transform: `perspective(1000px) translate3d(var(--slide-tx, 0px), var(--slide-ty, 0px), var(--slide-tz, 0px)) rotateY(var(--slide-rotY, 0deg)) scale(var(--slide-scale, 1))`,
-          zIndex
         }}
         data-slide-index={index}
       >
@@ -59,9 +64,9 @@ export const Slide = memo<SlideProps>(({ data, position, index }) => {
         />
       </div>
       
-      {/* Slide Info - Same positioning */}
+      {/* Slide Info - Same positioning but separate container for z-index */}
       <div
-        className="w-[var(--slide-width)] aspect-[var(--slide-aspect)] select-none perspective-800 absolute"
+        className="w-[var(--slide-width)] aspect-[var(--slide-aspect)] select-none perspective-800 absolute inset-0"
         style={{
           transform: `perspective(1000px) translate3d(var(--slide-tx, 0px), var(--slide-ty, 0px), var(--slide-tz, 0px)) rotateY(var(--slide-rotY, 0deg)) scale(var(--slide-scale, 1))`,
           zIndex: 100
