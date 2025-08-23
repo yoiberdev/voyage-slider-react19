@@ -18,33 +18,35 @@ export const SlideInfo = memo(
     const delay = isActive ? "delay-[250ms]" : "delay-0";
 
     return (
-      <div className="relative w-[var(--slide-width)] aspect-[2/3] select-none perspective-[800px] z-[100]">
+      <div
+        ref={ref}
+        className="relative w-full h-full transform-style-3d"
+        style={{
+          transform: "rotateX(var(--rotX, 0deg)) rotateY(var(--rotY, 0deg))",
+          left: "calc(var(--padding, 0px) / 2)",
+          top: "calc(var(--padding, 0px) / 2)",
+          width: "calc(100% - var(--padding, 0px))",
+          height: "calc(100% - var(--padding, 0px))"
+        }}
+      >
         <div
-          ref={ref}
-          className="relative w-full h-full transform-style-3d"
-          style={{
-            transform: "rotateX(var(--rotX, 0deg)) rotateY(var(--rotY, 0deg))",
-          }}
+          className="absolute h-fit -left-[15%] bottom-[15%] pointer-events-none z-[2]"
+          style={{ transform: "translateZ(45px)" }}
         >
-          <div
-            className="absolute h-fit -left-[15%] bottom-[15%] pointer-events-none"
-            style={{ transform: "translateZ(45px)" }}
-          >
-            <div className="overflow-hidden">
-              <Text variant="title" className={`${textOpacity} ${delay}`}>
-                {data.title}
-              </Text>
-            </div>
-            <div className="overflow-hidden">
-              <Text variant="subtitle" className={`${textOpacity} ${delay}`}>
-                {data.subtitle}
-              </Text>
-            </div>
-            <div className="overflow-hidden">
-              <Text variant="description" className={`${textOpacity} ${delay}`}>
-                {data.description}
-              </Text>
-            </div>
+          <div className="overflow-hidden">
+            <Text variant="title" className={`${textOpacity} ${delay}`}>
+              {data.title}
+            </Text>
+          </div>
+          <div className="overflow-hidden">
+            <Text variant="subtitle" className={`${textOpacity} ${delay}`}>
+              {data.subtitle}
+            </Text>
+          </div>
+          <div className="overflow-hidden">
+            <Text variant="description" className={`${textOpacity} ${delay}`}>
+              {data.description}
+            </Text>
           </div>
         </div>
       </div>

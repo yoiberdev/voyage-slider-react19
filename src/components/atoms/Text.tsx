@@ -14,11 +14,11 @@ export const Text = memo<TextProps>(({ variant, children, className = "" }) => {
 
   const variantClasses = {
     title:
-      "text-white font-clash text-[clamp(1.5rem,3vw,2.4rem)] font-extrabold tracking-wider uppercase whitespace-nowrap",
+      "text-white font-clash text-[min(3cqw,2.4rem)] font-extrabold tracking-[0.2cqw] uppercase whitespace-nowrap",
     subtitle:
-      "text-white font-clash text-[clamp(1.2rem,2.2vw,1.8rem)] font-semibold tracking-wider uppercase whitespace-nowrap ml-8",
+      "text-white font-clash text-[min(2.2cqw,1.8rem)] font-semibold tracking-[0.2cqw] uppercase whitespace-nowrap ml-[2cqw]",
     description:
-      "text-white font-archivo text-[clamp(0.8rem,1.5vw,0.95rem)] font-light ml-4",
+      "text-white font-archivo text-[min(1.5cqw,0.95rem)] font-light ml-[1cqw]",
   };
 
   return (

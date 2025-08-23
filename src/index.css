@@ -7,6 +7,7 @@
   
   --slide-width: min(25vw, 300px);
   --slide-aspect: 2 / 3;
+  --slide-height: calc(var(--slide-width) * 3 / 2);
   --slide-transition-duration: 800ms;
   --slide-transition-easing: ease;
   
@@ -43,6 +44,10 @@ body {
 }
 
 /* Custom utility classes for 3D transforms */
+.perspective-800 {
+  perspective: 800px;
+}
+
 .perspective-1000 {
   perspective: 1000px;
 }
@@ -56,19 +61,20 @@ body {
   --slide-scale: 1.2;
   --slide-tz: 0px;
   --slide-tx: 0px;
+  --slide-ty: 0px;
   --slide-rotY: 0deg;
 }
 
 .slide-next {
+  --slide-scale: 1;
   --slide-tx: calc(1 * var(--slide-width) * 1.07);
   --slide-rotY: -45deg;
-  --slide-scale: 1;
 }
 
 .slide-previous {
+  --slide-scale: 1;
   --slide-tx: calc(-1 * var(--slide-width) * 1.07);
   --slide-rotY: 45deg;
-  --slide-scale: 1;
 }
 
 /* Background slide effects */

@@ -38,14 +38,15 @@ export const Slide = memo<SlideProps>(({ data, position, index }) => {
   const zIndex = position === 'current' ? 20 : position === 'next' ? 30 : 10
 
   return (
-    <>
+    <div className="relative grid place-items-center" style={{ gridArea: '1 / -1' }}>
+      {/* Slide Image */}
       <div
         ref={slideRef}
-        className={`w-[var(--slide-width)] aspect-[2/3] select-none perspective-1000 transition-transform duration-[800ms] ease-out ${positionClass} ${
+        className={`w-[var(--slide-width)] aspect-[var(--slide-aspect)] select-none perspective-800 transition-transform duration-[800ms] ease-out ${positionClass} ${
           isActive ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
         style={{
-          transform: `perspective(1000px) translate3d(var(--slide-tx), var(--slide-ty, 0), var(--slide-tz, 0)) rotateY(var(--slide-rotY)) scale(var(--slide-scale))`,
+          transform: `perspective(1000px) translate3d(var(--slide-tx, 0px), var(--slide-ty, 0px), var(--slide-tz, 0px)) rotateY(var(--slide-rotY, 0deg)) scale(var(--slide-scale, 1))`,
           zIndex
         }}
         data-slide-index={index}
@@ -58,12 +59,21 @@ export const Slide = memo<SlideProps>(({ data, position, index }) => {
         />
       </div>
       
-      <SlideInfo
-        ref={infoInnerRef}
-        data={data}
-        isActive={isActive}
-      />
-    </>
+      {/* Slide Info - Same positioning */}
+      <div
+        className="w-[var(--slide-width)] aspect-[var(--slide-aspect)] select-none perspective-800 absolute"
+        style={{
+          transform: `perspective(1000px) translate3d(var(--slide-tx, 0px), var(--slide-ty, 0px), var(--slide-tz, 0px)) rotateY(var(--slide-rotY, 0deg)) scale(var(--slide-scale, 1))`,
+          zIndex: 100
+        }}
+      >
+        <SlideInfo
+          ref={infoInnerRef}
+          data={data}
+          isActive={isActive}
+        />
+      </div>
+    </div>
   )
 })
 

@@ -45,7 +45,6 @@ export const useTilt = (
   }, [targetRef])
 
   const ticker = useCallback(({ id }: { id: string }) => {
-    // Store RAF ID for potential cleanup
     rafIdRef.current = id
     
     rotDeg.current.current = lerpVec2(
@@ -67,13 +66,13 @@ export const useTilt = (
     if (!targetRef.current) return
     
     const rect = targetRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
+    const offsetX = e.clientX - rect.left
+    const offsetY = e.clientY - rect.top
     
     lerpAmountRef.current = 0.1
     
-    const ox = (x - rect.width * 0.5) * opts.rotationScale.x
-    const oy = (y - rect.height * 0.5) * opts.rotationScale.y
+    const ox = (offsetX - rect.width * 0.5) * opts.rotationScale.x
+    const oy = (offsetY - rect.height * 0.5) * opts.rotationScale.y
     
     rotDeg.current.target = vec2(ox, oy)
     bgPos.current.target = vec2(

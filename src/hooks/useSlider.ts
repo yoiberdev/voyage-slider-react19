@@ -51,18 +51,22 @@ export const useSlider = (slides: SlideData[]) => {
   });
 
   const nextSlide = useCallback(() => {
+    if (state.isTransitioning) return;
+    
     dispatch({ type: "NEXT_SLIDE" });
     setTimeout(() => {
       dispatch({ type: "SET_TRANSITIONING", payload: false });
     }, 800); // Match transition duration
-  }, []);
+  }, [state.isTransitioning]);
 
   const previousSlide = useCallback(() => {
+    if (state.isTransitioning) return;
+    
     dispatch({ type: "PREVIOUS_SLIDE" });
     setTimeout(() => {
       dispatch({ type: "SET_TRANSITIONING", payload: false });
     }, 800); // Match transition duration
-  }, []);
+  }, [state.isTransitioning]);
 
   const getSlidePosition = useCallback(
     (index: number): SlidePosition => {

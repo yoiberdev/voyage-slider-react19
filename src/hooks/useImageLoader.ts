@@ -58,7 +58,7 @@ export const useImageLoader = (): UseImageLoaderReturn => {
     setTargetProgress(0)
     setSmoothProgress(0)
     
-    const rafId = add(updateProgress)
+    add(updateProgress)
     // console.log('🎬 Starting RAF with ID:', rafId)
     start()
 

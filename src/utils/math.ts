@@ -1,5 +1,5 @@
 /**
- * Wraps a number within a range
+ * Wraps a number within a range - fixed to handle negative numbers correctly
  */
 export const wrap = (n: number, max: number): number => {
   return ((n % max) + max) % max;
