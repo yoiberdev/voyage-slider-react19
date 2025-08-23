@@ -1,4 +1,4 @@
-import { memo, useEffect } from "react";
+import { memo, useEffect, useRef } from "react";
 import { LoaderProgress } from "@/components/molecules/LoaderProgress";
 import { useImageLoader } from "@/hooks/useImageLoader";
 import { slidesData } from "@/data/slides";
@@ -12,44 +12,55 @@ interface LoaderProps {
  */
 export const Loader = memo<LoaderProps>(({ onComplete }) => {
   const { progress, isLoading, loadImages } = useImageLoader();
+  const hasStartedRef = useRef(false);
 
-  // console.log('🎭 Loader render:', { progress, isLoading });
+  console.log('🎭 Loader state:', { progress, isLoading });
 
+  // Start loading images once
   useEffect(() => {
-    // console.log('🎯 Loader useEffect - Starting image loading');
+    if (hasStartedRef.current) return;
+    hasStartedRef.current = true;
+    
+    console.log('🎯 Starting image loading process');
     const imageUrls = slidesData.map((slide) => slide.imageUrl);
-    // console.log('📸 Image URLs to load:', imageUrls);
-    loadImages(imageUrls);
+    
+    loadImages(imageUrls).catch(error => {
+      console.error('Failed to load images:', error);
+    });
   }, [loadImages]);
 
+  // Handle completion
   useEffect(() => {
-    // console.log('⏰ Loader completion effect:', { isLoading, progress });
-    if (!isLoading && progress === 100) {
-      // console.log('🎉 Loading complete! Calling onComplete in 300ms');
+    if (!isLoading && progress >= 100) {
+      console.log('🎉 Loading complete! Calling onComplete');
       const timer = setTimeout(() => {
-        // console.log('✨ Executing onComplete callback');
         onComplete();
-      }, 300);
-      return () => {
-        console.log('🧹 Cleaning up completion timer');
-        clearTimeout(timer);
-      };
+      }, 500);
+      
+      return () => clearTimeout(timer);
     }
   }, [isLoading, progress, onComplete]);
 
-  const opacity = progress === 100 ? "opacity-0" : "opacity-100";
-  const pointerEvents =
-    progress === 100 ? "pointer-events-none" : "pointer-events-auto";
+  const shouldHide = !isLoading && progress >= 100;
 
   return (
     <div
-      className={`fixed inset-0 grid place-items-center bg-black z-[1000] transition-opacity duration-500 ${opacity} ${pointerEvents}`}
+      className={`fixed inset-0 grid place-items-center bg-black z-[1000] transition-opacity duration-500 ${
+        shouldHide ? "opacity-0 pointer-events-none" : "opacity-100 pointer-events-auto"
+      }`}
       role="progressbar"
       aria-valuenow={progress}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <LoaderProgress progress={progress} />
+      
+      {/* Debug info */}
+      <div className="absolute top-4 left-4 text-white text-sm font-mono">
+        <div>Progress: {progress}%</div>
+        <div>Loading: {isLoading ? 'Yes' : 'No'}</div>
+        <div>Complete: {shouldHide ? 'Yes' : 'No'}</div>
+      </div>
     </div>
   );
 });

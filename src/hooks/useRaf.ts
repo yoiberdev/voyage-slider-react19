@@ -11,16 +11,28 @@ export const useRaf = () => {
   const isRunningRef = useRef(false);
 
   const raf = useCallback(() => {
-    callbacksRef.current.forEach(({ callback, id }) => callback({ id }));
-    if (isRunningRef.current) {
+    // Create a copy to avoid mutations during iteration
+    const callbacks = [...callbacksRef.current];
+    callbacks.forEach(({ callback, id }) => {
+      try {
+        callback({ id });
+      } catch (error) {
+        console.error('RAF callback error:', error);
+      }
+    });
+    
+    if (isRunningRef.current && callbacksRef.current.length > 0) {
       rafIdRef.current = requestAnimationFrame(raf);
+    } else if (callbacksRef.current.length === 0) {
+      // Auto-stop when no callbacks remain
+      isRunningRef.current = false;
     }
   }, []);
 
   const start = useCallback(() => {
-    if (!isRunningRef.current) {
+    if (!isRunningRef.current && callbacksRef.current.length > 0) {
       isRunningRef.current = true;
-      raf();
+      rafIdRef.current = requestAnimationFrame(raf);
     }
   }, [raf]);
 
@@ -28,20 +40,39 @@ export const useRaf = () => {
     isRunningRef.current = false;
     if (rafIdRef.current) {
       cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = 0;
     }
   }, []);
 
   const add = useCallback((callback: RafCallback, id?: string): string => {
     const callbackId = id || genId();
+    
+    // Remove existing callback with same id if any
+    callbacksRef.current = callbacksRef.current.filter(
+      (entry) => entry.id !== callbackId
+    );
+    
+    // Add new callback
     callbacksRef.current.push({ callback, id: callbackId });
+    
+    // Auto-start if not running
+    if (!isRunningRef.current) {
+      start();
+    }
+    
     return callbackId;
-  }, []);
+  }, [start]);
 
   const remove = useCallback((id: string) => {
     callbacksRef.current = callbacksRef.current.filter(
       (entry) => entry.id !== id
     );
-  }, []);
+    
+    // Auto-stop if no callbacks remain
+    if (callbacksRef.current.length === 0) {
+      stop();
+    }
+  }, [stop]);
 
   useEffect(() => {
     return () => {

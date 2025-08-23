@@ -1,7 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { preloadImages } from '@/utils/dom'
-import { lerp } from '@/utils/math'
-import { useRaf } from './useRaf'
 
 interface UseImageLoaderReturn {
   progress: number
@@ -13,81 +11,95 @@ interface UseImageLoaderReturn {
  * Hook for loading images with progress tracking
  */
 export const useImageLoader = (): UseImageLoaderReturn => {
+  const [progress, setProgress] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
-  const [targetProgress, setTargetProgress] = useState(0)
-  const [smoothProgress, setSmoothProgress] = useState(0)
-  const { start, stop, add, remove } = useRaf()
-  
-  // Use refs to avoid dependency issues
+  const animationRef = useRef<number>()
   const targetProgressRef = useRef(0)
-  const isLoadingRef = useRef(true)
-  
-  // Update refs when state changes
-  targetProgressRef.current = targetProgress
-  isLoadingRef.current = isLoading
+  const currentProgressRef = useRef(0)
 
-  // console.log('🔄 useImageLoader state:', { isLoading, targetProgress, smoothProgress })
-
-  const updateProgress = useCallback(({ id }: { id: string }) => {
-    setSmoothProgress((prev) => {
-      const currentTarget = targetProgressRef.current
-      const next = lerp(prev, currentTarget, 0.06)
-      // console.log('📊 Progress update:', { prev, targetProgress: currentTarget, next, id })
-      if (Math.abs(next - currentTarget) < 0.001) {
-        // console.log('✅ Progress complete, removing RAF:', id)
-        remove(id)
-        if (currentTarget === 1) {
-          // console.log('🛑 Stopping RAF animation')
-          stop()
-        }
-        return currentTarget
+  // Smooth progress animation
+  const animateProgress = useCallback(() => {
+    const target = targetProgressRef.current * 100
+    const current = currentProgressRef.current
+    
+    if (Math.abs(current - target) < 0.5) {
+      // Animation complete
+      currentProgressRef.current = target
+      setProgress(Math.round(target))
+      
+      if (target >= 100) {
+        setIsLoading(false)
+        console.log('🏁 Animation complete, loading finished')
       }
-      return next
-    })
-  }, [remove, stop])
-
-  const loadImages = useCallback(async (urls: string[]) => {
-    // Prevent multiple simultaneous loading processes
-    if (isLoadingRef.current && targetProgressRef.current > 0) {
-      // console.log('⚠️ Loading already in progress, skipping')
       return
     }
     
-    // console.log('🚀 Starting image loading for URLs:', urls)
-    setIsLoading(true)
-    setTargetProgress(0)
-    setSmoothProgress(0)
+    // Smooth lerp
+    const next = current + (target - current) * 0.1
+    currentProgressRef.current = next
+    setProgress(Math.round(next))
     
-    add(updateProgress)
-    // console.log('🎬 Starting RAF with ID:', rafId)
-    start()
+    console.log('🎬 Progress animation:', Math.round(next))
+    
+    // Continue animation
+    animationRef.current = requestAnimationFrame(animateProgress)
+  }, [])
+
+  // Update target progress and start animation
+  const updateTargetProgress = useCallback((newProgress: number) => {
+    console.log('🎯 Target progress updated:', (newProgress * 100).toFixed(1) + '%')
+    targetProgressRef.current = newProgress
+    
+    // Start animation if not already running
+    if (!animationRef.current) {
+      animationRef.current = requestAnimationFrame(animateProgress)
+    }
+  }, [animateProgress])
+
+  // Clean up animation on unmount
+  useEffect(() => {
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
+      }
+    }
+  }, [])
+
+  const loadImages = useCallback(async (urls: string[]) => {
+    console.log('🚀 Starting image loading for URLs:', urls)
+    
+    // Reset everything
+    setIsLoading(true)
+    setProgress(0)
+    currentProgressRef.current = 0
+    targetProgressRef.current = 0
+    
+    // Cancel any existing animation
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current)
+      animationRef.current = undefined
+    }
 
     try {
       await preloadImages(urls, (progress) => {
-        // console.log('📈 Image loading progress:', progress)
-        setTargetProgress(progress)
+        console.log('📈 Raw image progress:', (progress * 100).toFixed(1) + '%')
+        updateTargetProgress(progress)
       })
-      // console.log('✅ All images loaded successfully')
       
-      // Wait for smooth progress to catch up before setting loading to false
-      setTimeout(() => {
-        setIsLoading(false)
-        // console.log('🏁 Image loading process completed')
-      }, 100)
+      console.log('✅ All images loaded successfully')
+      
     } catch (error) {
       console.error('❌ Error loading images:', error)
       setIsLoading(false)
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
+        animationRef.current = undefined
+      }
     }
-  }, [add, updateProgress, start])
-
-  useEffect(() => {
-    return () => {
-      stop()
-    }
-  }, [stop])
+  }, [updateTargetProgress])
 
   return {
-    progress: Math.round(smoothProgress * 100),
+    progress,
     isLoading,
     loadImages
   }
